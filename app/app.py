@@ -1,9 +1,9 @@
 from flask import Flask, render_template, request
 import os
 import numpy as np
-from tensorflow import keras
-from keras.preprocessing.image import load_img, img_to_array
 import tensorflow as tf
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing.image import load_img, img_to_array
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import io
@@ -14,7 +14,7 @@ app = Flask(__name__)
 
 # Load the model
 MODEL_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'models', 'pneumonia_model_best.h5'))
-model = keras.models.load_model(MODEL_PATH)
+model = load_model(MODEL_PATH)
 
 # Set image parameters
 IMG_WIDTH, IMG_HEIGHT = 224, 224

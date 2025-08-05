@@ -1,8 +1,8 @@
 import gradio as gr
 import tensorflow as tf
 import numpy as np
-from tensorflow import keras
-from keras.preprocessing.image import img_to_array
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing.image import img_to_array
 from PIL import Image
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
@@ -11,8 +11,8 @@ import base64
 import os
 
 # Load the model
-MODEL_PATH = os.path.join('..', 'models', 'pneumonia_model_best.h5')
-model = keras.models.load_model(MODEL_PATH)
+MODEL_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'models', 'pneumonia_model_best.h5'))
+model = load_model(MODEL_PATH)
 
 # Set image parameters
 IMG_WIDTH, IMG_HEIGHT = 224, 224
@@ -36,19 +36,25 @@ def predict_xray(image):
     # Generate heatmap
     heatmap = make_gradcam_heatmap(img_array, model)
     
-    # Convert heatmap to image
-    plt.figure(figsize=(10, 10))
-    plt.imshow(heatmap, cmap='jet')
-    plt.axis('off')
-    heatmap_img_bytes = io.BytesIO()
-    plt.savefig(heatmap_img_bytes, format='PNG', bbox_inches='tight', pad_inches=0)
-    plt.close()
-    
     # Convert original image to bytes
     original_img_bytes = io.BytesIO()
     img.save(original_img_bytes, format='PNG')
+    original_img_pil = Image.open(original_img_bytes)
     
-    return result, original_img_bytes.getvalue(), heatmap_img_bytes.getvalue()
+    # Convert heatmap to image if available
+    if heatmap is not None:
+        plt.figure(figsize=(10, 10))
+        plt.imshow(heatmap, cmap='jet')
+        plt.axis('off')
+        heatmap_img_bytes = io.BytesIO()
+        plt.savefig(heatmap_img_bytes, format='PNG', bbox_inches='tight', pad_inches=0)
+        plt.close()
+        heatmap_img_pil = Image.open(heatmap_img_bytes)
+    else:
+        # Create a placeholder image if heatmap is not available
+        heatmap_img_pil = Image.new('RGB', (400, 400), color='gray')
+    
+    return result, original_img_pil, heatmap_img_pil
 
 def make_gradcam_heatmap(img_array, model, pred_index=None):
     # Find the last convolutional layer
@@ -112,10 +118,7 @@ demo = gr.Interface(
     title="Pneumonia Detection from Chest X-Rays",
     description="Upload a chest X-ray image to check for signs of pneumonia. Note: This is a demonstration tool and should not be used for actual medical diagnosis.",
     article="<p>This model was trained on the Chest X-Ray Images (Pneumonia) dataset from Kaggle.</p><p>How to use: Upload an X-ray image and the model will classify it as either Normal or showing signs of Pneumonia.</p>",
-    examples=[
-        ["../data/test/NORMAL/IM-0001-0001.jpeg"],
-        ["../data/test/PNEUMONIA/person1_bacteria_1.jpeg"]
-    ]
+    examples=None  # Remove non-existent example paths
 )
 
 if __name__ == "__main__":

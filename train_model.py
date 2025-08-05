@@ -1,11 +1,11 @@
 import os
 import numpy as np
 import tensorflow as tf
-from keras.models import Sequential
-from keras.layers import Dense, Conv2D, MaxPooling2D, Flatten, Dropout, BatchNormalization
-from keras.preprocessing.image import ImageDataGenerator
-from keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau
-from keras.optimizers import Adam
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Conv2D, MaxPooling2D, Flatten, Dropout, BatchNormalization
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+from tensorflow.keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau
+from tensorflow.keras.optimizers import Adam
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 
@@ -122,7 +122,7 @@ optimizer = Adam(learning_rate=INITIAL_LR)
 model.compile(
     optimizer=optimizer,
     loss='binary_crossentropy',
-    metrics=['accuracy', tf.keras.metrics.AUC()]
+    metrics=['accuracy', 'AUC']
 )
 
 model.summary()
